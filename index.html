@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OR Support - Medical Website Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc05;
+            --light: #f8f9fa;
+            --dark: #202124;
+            --gray: #5f6368;
+            --light-gray: #f1f3f4;
+            --border: #dadce0;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        
+        .logo img {
+            width: 40px;
+            height: 40px;
+            margin-right: 12px;
+            background: var(--primary);
+            border-radius: 8px;
+            padding: 8px;
+        }
+        
+        .logo h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--light-gray);
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--secondary);
+        }
+        
+        .stat-title {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        /* Update Sections */
+        .update-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .plugin-list, .theme-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .item-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--light);
+        }
+        
+        .item-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .item-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .item-actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .update-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .update-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .recreate-btn {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        .recreate-btn:hover {
+            background: #e0a800;
+        }
+        
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status.up-to-date {
+            background: rgba(52, 168, 83, 0.1);
+            color: var(--secondary);
+        }
+        
+        .status.update-available {
+            background: rgba(250, 188, 5, 0.1);
+            color: var(--warning);
+        }
+        
+        .status.critical {
+            background: rgba(234, 67, 53, 0.1);
+            color: var(--danger);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .modal p {
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: var(--gray);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-cancel {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-confirm:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E" alt="OR Support Logo">
+                <h1>OR Support</h1>
+            </div>
+            <div class="nav-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-plug"></i>
+                Plugins
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-paint-brush"></i>
+                Themes
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-cog"></i>
+                Settings
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                Analytics
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2>Website Management Dashboard</h2>
+                <div class="user-info">
+                    <div class="user-avatar">JS</div>
+                    <span>John Smith</span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Plugins Requiring Update</div>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-title">Theme Update Available</div>
+                    <div class="stat-value">1</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-title">Website Status</div>
+                    <div class="stat-value">Online</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-title">Security Issues</div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <!-- Plugin Updates Section -->
+            <div class="update-section">
+                <div class="section-header">
+                    <h3>Plugin Updates</h3>
+                    <button class="update-btn" onclick="showModal('update-all-plugins')">
+                        <i class="fas fa-sync-alt"></i> Update All Plugins
+                    </button>
+                </div>
+                <div class="plugin-list">
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>WordPress SEO by Yoast</h4>
+                            <p>Current: v19.5 | Available: v19.6</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status update-available">Update Available</span>
+                            <button class="update-btn" onclick="showModal('update-plugin-1')">
+                                <i class="fas fa-arrow-up"></i> Update
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>Contact Form 7</h4>
+                            <p>Current: v5.7.2 | Available: v5.7.3</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status update-available">Update Available</span>
+                            <button class="update-btn" onclick="showModal('update-plugin-2')">
+                                <i class="fas fa-arrow-up"></i> Update
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>WooCommerce</h4>
+                            <p>Current: v7.8.0 | Available: v7.8.1</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status update-available">Update Available</span>
+                            <button class="update-btn" onclick="showModal('update-plugin-3')">
+                                <i class="fas fa-arrow-up"></i> Update
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>Akismet Anti-Spam</h4>
+                            <p>Current: v5.1 | Available: v5.1</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status up-to-date">Up to Date</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theme Updates Section -->
+            <div class="update-section">
+                <div class="section-header">
+                    <h3>Theme Management</h3>
+                </div>
+                <div class="theme-list">
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>Medical Pro Theme</h4>
+                            <p>Current: v2.3.1 | Available: v2.4.0</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status update-available">Update Available</span>
+                            <button class="update-btn" onclick="showModal('update-theme')">
+                                <i class="fas fa-arrow-up"></i> Update Theme
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>Child Theme</h4>
+                            <p>Status: Requires Recreation</p>
+                        </div>
+                        <div class="item-actions">
+                            <span class="status critical">Action Required</span>
+                            <button class="recreate-btn" onclick="showModal('recreate-child')">
+                                <i class="fas fa-redo"></i> Recreate Child Theme
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="hideModal()">&times;</span>
+            <h3 id="modalTitle">Confirmation Required</h3>
+            <p id="modalMessage">Are you sure you want to proceed with this action? This will update your website components.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="hideModal()">Cancel</button>
+                <button class="btn btn-confirm" onclick="performAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAction = '';
+        
+        function showModal(action) {
+            currentAction = action;
+            const modal = document.getElementById('confirmationModal');
+            const title = document.getElementById('modalTitle');
+            const message = document.getElementById('modalMessage');
+            
+            switch(action) {
+                case 'update-all-plugins':
+                    title.textContent = 'Update All Plugins';
+                    message.textContent = 'This will update all 3 plugins that require updates. The website will be temporarily unavailable during the update process. Do you want to proceed?';
+                    break;
+                case 'update-plugin-1':
+                    title.textContent = 'Update WordPress SEO by Yoast';
+                    message.textContent = 'Updating this plugin will improve SEO functionality and fix security vulnerabilities. The update process takes approximately 30 seconds.';
+                    break;
+                case 'update-plugin-2':
+                    title.textContent = 'Update Contact Form 7';
+                    message.textContent = 'This update includes bug fixes and compatibility improvements. Your contact forms will remain functional during and after the update.';
+                    break;
+                case 'update-plugin-3':
+                    title.textContent = 'Update WooCommerce';
+                    message.textContent = 'Updating WooCommerce will ensure compatibility with the latest WordPress version and improve e-commerce functionality.';
+                    break;
+                case 'update-theme':
+                    title.textContent = 'Update Medical Pro Theme';
+                    message.textContent = 'This major theme update includes new features, performance improvements, and security patches. Your customizations in the child theme will be preserved.';
+                    break;
+                case 'recreate-child':
+                    title.textContent = 'Recreate Child Theme';
+                    message.textContent = 'This will recreate your child theme based on the updated parent theme while preserving your custom CSS and functionality. This is recommended after updating the parent theme.';
+                    break;
+                default:
+                    title.textContent = 'Confirmation Required';
+                    message.textContent = 'Are you sure you want to proceed with this action?';
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function hideModal() {
+            document.getElementById('confirmationModal').style.display = 'none';
+        }
+        
+        function performAction() {
+            // Simulate the update process
+            hideModal();
+            
+            // Show success message
+            alert(`Action completed successfully! ${getActionDescription(currentAction)}`);
+            
+            // Update UI to reflect changes
+            updateUIAfterAction(currentAction);
+        }
+        
+        function getActionDescription(action) {
+            switch(action) {
+                case 'update-all-plugins': return 'All plugins have been updated to their latest versions.';
+                case 'update-plugin-1': return 'WordPress SEO by Yoast has been updated to v19.6.';
+                case 'update-plugin-2': return 'Contact Form 7 has been updated to v5.7.3.';
+                case 'update-plugin-3': return 'WooCommerce has been updated to v7.8.1.';
+                case 'update-theme': return 'Medical Pro Theme has been updated to v2.4.0.';
+                case 'recreate-child': return 'Child theme has been successfully recreated.';
+                default: return 'The requested action has been completed.';
+            }
+        }
+        
+        function updateUIAfterAction(action) {
+            // Update plugin statuses
+            if (action === 'update-all-plugins' || action.startsWith('update-plugin-')) {
+                const pluginCards = document.querySelectorAll('.plugin-list .item-card');
+                pluginCards.forEach(card => {
+                    const statusSpan = card.querySelector('.status.update-available');
+                    if (statusSpan) {
+                        statusSpan.textContent = 'Up to Date';
+                        statusSpan.className = 'status up-to-date';
+                        const updateBtn = card.querySelector('.update-btn');
+                        if (updateBtn) {
+                            updateBtn.style.display = 'none';
+                        }
+                    }
+                });
+                
+                // Update stats
+                document.querySelector('.stat-card .stat-value').textContent = '0';
+            }
+            
+            // Update theme status
+            if (action === 'update-theme') {
+                const themeCard = document.querySelector('.theme-list .item-card:first-child');
+                const statusSpan = themeCard.querySelector('.status.update-available');
+                if (statusSpan) {
+                    statusSpan.textContent = 'Up to Date';
+                    statusSpan.className = 'status up-to-date';
+                    const updateBtn = themeCard.querySelector('.update-btn');
+                    if (updateBtn) {
+                        updateBtn.style.display = 'none';
+                    }
+                }
+            }
+            
+            // Update child theme status
+            if (action === 'recreate-child') {
+                const childCard = document.querySelector('.theme-list .item-card:last-child');
+                const statusSpan = childCard.querySelector('.status.critical');
+                if (statusSpan) {
+                    statusSpan.textContent = 'Active';
+                    statusSpan.className = 'status up-to-date';
+                    const recreateBtn = childCard.querySelector('.recreate-btn');
+                    if (recreateBtn) {
+                        recreateBtn.style.display = 'none';
+                    }
+                }
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('confirmationModal');
+            if (event.target === modal) {
+                hideModal();
+            }
+        }
+        
+        // Navigation functionality
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
